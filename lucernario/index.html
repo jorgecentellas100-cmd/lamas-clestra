@@ -53,11 +53,11 @@ p{margin:0}
 .legend b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:600;font-family:var(--mono)}
 </style>
 <h2 id="h-prop">Qué se añade</h2>
-<svg id="svg-prop" viewBox="0 0 1000 580" role="img" aria-label="Sección del lucernario en V con un toldo desplegado en el lado oeste y, en el lado este, el toldo recogido y la ventana abierta del todo hacia fuera por arriba"></svg>
+<svg id="svg-prop" viewBox="0 0 1000 580" role="img" aria-label="Sección del lucernario en V con un toldo desplegado en el lado oeste y, en el lado este, el toldo recogido y la ventana entreabierta hacia fuera por arriba"></svg>
 <ol class="legend">
   <li><b>1</b><span><strong>Toldo exterior</strong> motorizado. Aquí, el del oeste, desplegado.</span></li>
   <li><b>2</b><span><strong>Cajón del toldo</strong> en lo alto de la cara de la ventana. Aquí, el del este, recogido.</span></li>
-  <li><b>3</b><span><strong>Ventana oscilante</strong> de toda la altura de la cara, con la bisagra abajo: se abre hacia fuera por arriba, hasta unos 60°. Sustituye al policarbonato. Aquí, la del este, abierta.</span></li>
+  <li><b>3</b><span><strong>Ventana oscilante</strong> de toda la altura de la cara, con la bisagra abajo: solo se entreabre unos 12° por arriba, para ventilar. Sustituye al policarbonato. Aquí, la del este, entreabierta.</span></li>
   <li><b>4</b><span><strong>Cubierta metálica en V</strong> existente.</span></li>
   <li><b>5</b><span><strong>Sensores</strong> de sol, lluvia y viento más reloj. La centralita manda a los motores del toldo y de la ventana.</span></li>
 </ol>
@@ -144,7 +144,7 @@ function auto(season,t){
   if(season==='winter') return {pE:0,pW:0,w:0};
   var pE=sm(t,7,8)*(1-sm(t,14,15));
   var pW=sm(t,14,15)*(1-sm(t,20.5,21.5));
-  var w=t<12?1-sm(t,5.5,6.5):sm(t,21.5,22.5);
+  var w=t<12?1-sm(t,6,6.25):sm(t,21.5,21.75);
   return {pE:pE,pW:pW,w:w};
 }
 
@@ -173,7 +173,7 @@ function awning(s,out,p){
   return g;
 }
 function win(s,out,w){
-  var hy=392, top=134, L=hy-top, a=w*60*PI/180, g='';
+  var hy=392, top=134, L=hy-top, a=w*12*PI/180, g='';
   g+='<rect x="'+(s-5)+'" y="'+(top-4)+'" width="10" height="7" fill="#2b2f36"/><rect x="'+(s-5)+'" y="'+(hy-3)+'" width="10" height="7" fill="#2b2f36"/>';
   if(w<0.02){
     g+='<rect x="'+(s-3)+'" y="'+top+'" width="6" height="'+L+'" fill="#bfe8f5" stroke="#2b2f36" stroke-width="2.5"/>';
@@ -258,8 +258,8 @@ function draw(el,st,o){
   /* aire */
   var anyW=Math.max(st.wW,st.wE);
   if(anyW>0.4&&!st.noSun){
-    var warm='M470 500 C440 440 410 380 380 320 C350 260 320 225 262 196 L180 186';
-    var warm2='M420 530 C400 470 370 420 340 370 C318 330 300 270 258 205 L190 205';
+    var warm='M470 500 C440 440 410 380 380 320 C350 260 320 200 262 156 L196 138';
+    var warm2='M420 530 C400 470 370 420 340 370 C318 330 300 250 258 176 L204 162';
     var side=function(){return '<path class="flow" d="'+warm+'" fill="none" stroke="#d9472f" stroke-width="4" marker-end="url(#'+id+'-warm)"/><path class="flow" d="'+warm2+'" fill="none" stroke="#d9472f" stroke-width="3" stroke-opacity=".8"/>';};
     s+=side()+'<g transform="translate(1000,0) scale(-1,1)">'+side()+'</g>';
     var cool='<path class="flow" d="M2 490 L150 490" fill="none" stroke="#2b7bb0" stroke-width="4" marker-end="url(#'+id+'-cool)"/>';
@@ -272,7 +272,7 @@ function draw(el,st,o){
 
   if(o.labels){
     var nm=function(num,x,y,lx,ly){return '<line x1="'+lx+'" y1="'+ly+'" x2="'+x+'" y2="'+y+'" stroke="#1d2733" stroke-width="1.5"/><circle cx="'+x+'" cy="'+y+'" r="14" fill="#1d2733"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="500" font-size="15" fill="#fff">'+num+'</text>';};
-    s+=nm(1,116,210,152,238)+nm(2,812,96,772,124)+nm(3,925,215,866,325)+nm(4,400,205,407,262)+nm(5,160,335,181,352);
+    s+=nm(1,116,210,152,238)+nm(2,812,96,772,124)+nm(3,850,230,779,266)+nm(4,400,205,407,262)+nm(5,160,335,181,352);
   }
   el.innerHTML=s;
   return {gain:gain,S:S};
@@ -295,7 +295,7 @@ function msg(season,t,a,sun,gain){
     if(sun.up<=0.01) m+=' Ahora es de noche.';
     return m;
   }
-  if(a.w>0.5) return 'Noche de verano: las ventanas se abren del todo hacia fuera por arriba. El aire caliente y viciado del día sube por la V y sale por arriba, y entra aire fresco por las ventanas de fachada.';
+  if(a.w>0.5) return 'Noche de verano: las ventanas se entreabren un poco hacia fuera por arriba, y así se quedan toda la noche. El aire caliente y viciado del día sube por la V y sale por arriba, y entra aire fresco por las ventanas de fachada.';
   if(a.pE>0.1&&a.pW>0.1) return 'Cambio de turno sobre las 14:00: el toldo del este se recoge mientras se despliega el del oeste. Las ventanas siguen cerradas.';
   if(a.pE>0.5) return 'Mañana de verano: el sol entra por el este. El toldo de la derecha está desplegado y las ventanas cerradas para no meter calor.';
   if(a.pW>0.5) return 'Tarde de verano: el sol entra por el oeste. El toldo de la izquierda está desplegado y el del este, ya recogido. Las ventanas siguen cerradas.';
@@ -307,7 +307,7 @@ function update(){
   var r=draw(main,{season:season,t:t,pE:a.pE,pW:a.pW,wE:a.w,wW:a.w});
   setState('s-oeste',pct(a.pW),a.pW>0.03);
   setState('s-este',pct(a.pE),a.pE>0.03);
-  setState('s-vent',a.w<0.03?'Cerradas':(a.w>0.97?'Abiertas del todo':'Abriéndose '+Math.round(a.w*100)+' %'),a.w>0.03);
+  setState('s-vent',a.w<0.03?'Cerradas':(a.w>0.97?'Entreabiertas (unos 12°)':'Abriéndose '+Math.round(a.w*100)+' %'),a.w>0.03);
   var g=r.gain, sunTxt=r.S.up<=0.01?'Es de noche':(g>0.6?'Alta':(g>0.2?'Media':(g>0?'Baja':'Ninguna (bloqueada o sin incidencia)')));
   setState('s-sol',sunTxt,false);
   document.getElementById('say').textContent=msg(season,t,a,r.S,g);
@@ -325,7 +325,7 @@ var sc=[
  {season:'summer',t:9,n:'Verano, 09:00',d:'Sol por el este: toldo de la derecha desplegado, ventanas cerradas.'},
  {season:'summer',t:14.5,n:'Verano, 14:30',d:'Cambio de turno: el este se recoge y el oeste empieza a desplegarse.'},
  {season:'summer',t:18,n:'Verano, 18:00',d:'Sol por el oeste: toldo de la izquierda desplegado, el del este ya recogido.'},
- {season:'summer',t:23,n:'Verano, 23:00',d:'Noche: toldos recogidos y ventanas abiertas del todo hacia fuera por arriba; sale el aire viciado.'}
+ {season:'summer',t:23,n:'Verano, 23:00',d:'Noche: toldos recogidos y ventanas entreabiertas un poco por arriba; sale el aire viciado.'}
 ];
 var grid=document.getElementById('grid');
 sc.forEach(function(c,i){
