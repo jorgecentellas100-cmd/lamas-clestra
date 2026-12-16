@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mecanismo de lamas verticales - Clestra</title>
+<meta name="claude:search" content="Explicador interactivo del mecanismo de un panel de lamas verticales giratorias y recogibles, montado en un tabique movil Clestra de 2,60 x 0,85 m. Se mueven dos mandos (giro y recogida) y se ve la planta, el cabezal, el vagon por dentro y un corte vertical desde el techo hasta la lama. Esquema tecnico con colores suaves, apto para movil.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#15202b; --muted:#56626e; --line:#c9d1d9;
+  --lama-fill:#bfe5df; --lama-stroke:#0f6b62; --mech-fill:#f6d9a8; --mech:#b45309;
+  --car-fill:#d9d4f3; --car-stroke:#4b3fa3; --rail-fill:#e4e8ec; --rail-stroke:#8a96a3;
+  --hit:#c0392b; --accent:#0f6b62; --accent-ink:#ffffff;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-head:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#10161c; --surface:#18212a; --ink:#e6ecf1; --muted:#9aa7b3; --line:#2c3846;
+    --lama-fill:#1f4f4a; --lama-stroke:#6fd3c6; --mech-fill:#5a3b12; --mech:#f0a944;
+    --car-fill:#2f2a58; --car-stroke:#a99cf0; --rail-fill:#26323d; --rail-stroke:#6e7d8b;
+    --hit:#ff7b6b; --accent:#6fd3c6; --accent-ink:#0b1a18; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --ink:#e6ecf1; --muted:#9aa7b3; --line:#2c3846;
+  --lama-fill:#1f4f4a; --lama-stroke:#6fd3c6; --mech-fill:#5a3b12; --mech:#f0a944;
+  --car-fill:#2f2a58; --car-stroke:#a99cf0; --rail-fill:#26323d; --rail-stroke:#6e7d8b;
+  --hit:#ff7b6b; --accent:#6fd3c6; --accent-ink:#0b1a18; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 48px}
+header{padding:28px 0 12px}
+h1{font-family:var(--font-head);font-weight:600;font-size:clamp(26px,5vw,36px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:65ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:16px}
+.ctrl{display:grid;grid-template-columns:150px 1fr 190px;gap:8px 14px;align-items:center;margin-bottom:6px}
+.ctrl label{font-weight:500;font-size:15px}
+.ctrl output{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);min-width:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 8px}
+button{font:inherit;font-size:14px;font-weight:500;padding:7px 14px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.go{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.cap{margin:0;font-size:15px;min-height:3em;max-width:70ch}
+.cap.warn{color:var(--hit);font-weight:500}
+figure{margin:0 0 20px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 14px 10px}
+figcaption{font-family:var(--font-head);font-weight:600;font-size:19px;margin:0 0 6px}
+figure svg{display:block;width:100%;height:auto}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair>div{min-width:0}
+.sub{font-weight:500;font-size:14px;color:var(--muted);margin:4px 0 2px}
+ol.leg{list-style:none;counter-reset:n;margin:8px 0 4px;padding:0;display:grid;gap:5px;font-size:14px}
+ol.leg li{counter-increment:n;display:flex;gap:10px;align-items:flex-start}
+ol.leg li::before{content:counter(n);flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--rail-stroke);display:grid;place-items:center;font-size:11px;background:var(--bg)}
+ul.note{margin:8px 0 4px;padding-left:18px;font-size:14px;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);max-width:70ch}
+.lama{fill:var(--lama-fill);stroke:var(--lama-stroke);stroke-width:1}
+.lama.hit{fill:var(--hit);fill-opacity:.35;stroke:var(--hit)}
+.rail{fill:var(--rail-fill);stroke:var(--rail-stroke);stroke-width:1}
+.jamb{fill:var(--rail-fill);stroke:var(--rail-stroke);stroke-width:1}
+.car{fill:var(--car-fill);stroke:var(--car-stroke);stroke-width:1}
+.mech{fill:var(--mech-fill);stroke:var(--mech);stroke-width:1}
+.pin{fill:var(--bg);stroke:var(--rail-stroke);stroke-width:1}
+.pt{fill:var(--ink);font-size:11px;font-family:var(--font-body);text-anchor:middle;dominant-baseline:central}
+.lead{stroke:var(--muted);stroke-width:.7;stroke-dasharray:3 3;fill:none}
+.t{fill:var(--muted);font-size:11px;font-family:var(--font-body);text-anchor:middle;dominant-baseline:central}
+.ink{stroke:var(--ink)}
+@media (max-width:640px){
+  .ctrl{grid-template-columns:1fr;gap:2px}
+  .ctrl output{text-align:left}
+  .pair{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Panel de lamas · sistema Clestra</h1>
+  <p>Hoja de 2,60 × 0,85 m que cuelga del carril Clestra, con 5 lamas de 150 mm (paso 154, hueco entre montantes 770). Mueve los dos mandos para ver cómo giran y se recogen las lamas, y qué hace cada pieza del cabezal. La figura 4 muestra el corte completo desde el forjado.</p>
+</header>
+
+<div class="bar">
+  <div class="ctrl"><label for="ang">Giro de las lamas</label><input type="range" id="ang" min="0" max="180" step="1" value="0"><output id="angv" for="ang"></output></div>
+  <div class="ctrl"><label for="rec">Recogida (cordón)</label><input type="range" id="rec" min="0" max="100" step="1" value="0"><output id="recv" for="rec"></output></div>
+  <div class="btns">
+    <button id="b1" type="button">Cerradas</button>
+    <button id="b2" type="button">Entreabiertas</button>
+    <button id="b3" type="button">Recogidas</button>
+    <button id="bs" class="go" type="button">▶ Secuencia automática</button>
+  </div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+</div>
+
+<figure>
+  <figcaption>1. Planta, vista desde arriba</figcaption>
+  <svg id="plan" viewBox="0 0 680 130" role="img" aria-label="Planta del panel con las cinco lamas girando y recogiéndose entre los dos montantes">
+    <rect class="jamb" x="40" y="14" width="28.2" height="70"/>
+    <rect class="jamb" x="611.8" y="14" width="28.2" height="70"/>
+    <g id="lamas"></g>
+    <g id="dim"></g>
+  </svg>
+</figure>
+
+<figure>
+  <figcaption>2. Cabezal sin tapa, visto desde arriba</figcaption>
+  <svg id="top" viewBox="0 0 680 134" role="img" aria-label="Cabezal con cinco vagones, eje hexagonal, cordón de recogida y caja de mando">
+    <rect class="rail" x="40" y="26" width="600" height="70" rx="4"/>
+    <line x1="70.2" y1="40" x2="70.2" y2="82" stroke="var(--mech)" stroke-width="2"/>
+    <line x1="132.6" y1="40" x2="132.6" y2="82" stroke="var(--mech)" stroke-width="2"/>
+    <g id="tir"></g>
+    <g id="cars"></g>
+    <line x1="70" y1="61" x2="578" y2="61" stroke="var(--mech)" stroke-width="5"/>
+    <line id="rod1" x1="70" y1="61" x2="578" y2="61" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="3 5"/>
+    <line x1="606" y1="61" x2="614" y2="61" stroke="var(--mech)" stroke-width="5"/>
+    <line x1="56" y1="47" x2="592" y2="47" class="ink" stroke-width="1.5"/>
+    <line x1="56" y1="75" x2="592" y2="75" class="ink" stroke-width="1.5"/>
+    <line id="cd1" x1="56" y1="47" x2="592" y2="47" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="2 8"/>
+    <line id="cd2" x1="56" y1="75" x2="592" y2="75" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="2 8"/>
+    <circle cx="56" cy="61" r="14" fill="none" class="ink" stroke-width="1.5"/>
+    <circle cx="592" cy="61" r="14" fill="none" class="ink" stroke-width="1.5"/>
+    <circle id="pm1" r="2.5" fill="var(--ink)"/>
+    <circle id="pm2" r="2.5" fill="var(--ink)"/>
+    <rect id="clip" y="72" width="10" height="6" fill="var(--mech)"/>
+    <rect class="mech" x="612" y="30" width="24" height="62" rx="4"/>
+    <circle cx="624" cy="61" r="9" fill="none" stroke="var(--mech)" stroke-width="1.5"/>
+    <g id="spk"></g>
+    <g class="lead">
+      <line x1="180" y1="108" x2="180" y2="77"/>
+      <line x1="300" y1="108" x2="300" y2="63"/>
+      <line id="l3" x1="300" y1="18" x2="300" y2="72"/>
+      <line x1="624" y1="108" x2="624" y2="93"/>
+      <line x1="56" y1="108" x2="56" y2="77"/>
+    </g>
+    <g>
+      <circle class="pin" cx="180" cy="116" r="8"/><text class="pt" x="180" y="116">1</text>
+      <circle class="pin" cx="300" cy="116" r="8"/><text class="pt" x="300" y="116">2</text>
+      <g id="p3"><circle class="pin" cx="0" cy="10" r="8"/><text class="pt" x="0" y="10">3</text></g>
+      <circle class="pin" cx="624" cy="116" r="8"/><text class="pt" x="624" y="116">4</text>
+      <circle class="pin" cx="56" cy="116" r="8"/><text class="pt" x="56" y="116">5</text>
+    </g>
+  </svg>
+  <ol class="leg">
+    <li>Cordón de recogida: dos hilos, uno de ida y otro de vuelta, que atraviesan los agujeros de todos los vagones. Las rayitas claras se mueven cuando el cordón corre.</li>
+    <li>Eje hexagonal: pasa por el centro de todos los vagones y es lo único que transmite el giro. Gira al mover el mando de giro.</li>
+    <li>Pinza: único punto donde el cordón agarra un vagón, el guía (el 5).</li>
+    <li>Correa o cadena de giro: solo en la caja de mando, sobre una polea fijada al extremo del eje.</li>
+    <li>Polea de retorno: el cordón da la vuelta aquí. No hay ninguna correa dentro de los vagones.</li>
+  </ol>
+  <ul class="note">
+    <li>Las líneas finas entre vagones son los tirantes. Se engruesan y se vuelven ámbar cuando están tensos y arrastran al vagón siguiente.</li>
+    <li>Las marcas ámbar de la izquierda son los topes del vagón 1: recorre 60 mm, de 57 a 117 mm.</li>
+  </ul>
+</figure>
+
+<figure>
+  <figcaption>3. Un vagón por dentro</figcaption>
+  <div class="pair">
+    <div>
+      <p class="sub">Sección, mirando a lo largo del carril</p>
+      <svg id="sec" viewBox="0 0 340 270" role="img" aria-label="Sección de un vagón: carril, cuerpo con dos agujeros para el cordón, eje hexagonal, corona, eje vertical y lama vista en planta">
+        <rect class="rail" x="35" y="20" width="230" height="8"/>
+        <rect class="rail" x="35" y="20" width="8" height="120"/>
+        <rect class="rail" x="257" y="20" width="8" height="120"/>
+        <rect class="rail" x="35" y="132" width="40" height="8"/>
+        <rect class="rail" x="225" y="132" width="40" height="8"/>
+        <rect class="car" x="85" y="42" width="130" height="70" rx="6"/>
+        <line x1="90" y1="112" x2="80" y2="120" stroke="var(--muted)" stroke-width="1.5"/>
+        <line x1="210" y1="112" x2="220" y2="120" stroke="var(--muted)" stroke-width="1.5"/>
+        <circle class="rail" cx="80" cy="126" r="6"/>
+        <circle class="rail" cx="220" cy="126" r="6"/>
+        <circle class="mech" cx="150" cy="70" r="22"/>
+        <polygon id="hex" class="mech" fill="var(--mech)" fill-opacity=".55" points=""/>
+        <line id="hexm" stroke="var(--ink)" stroke-width="1.5"/>
+        <ellipse class="mech" cx="150" cy="98" rx="30" ry="5"/>
+        <rect class="rail" x="146" y="98" width="8" height="96"/>
+        <circle cx="110" cy="64" r="5" fill="var(--surface)" stroke="var(--muted)"/>
+        <circle cx="110" cy="64" r="2.5" fill="var(--ink)"/>
+        <circle cx="190" cy="64" r="5" fill="var(--surface)" stroke="var(--muted)"/>
+        <circle cx="190" cy="64" r="2.5" fill="var(--ink)"/>
+        <text class="t" x="110" y="52">ida</text>
+        <text class="t" x="190" y="52">vuelta</text>
+        <g id="miniL" transform="translate(150,230)"><polygon id="miniP" class="lama" points=""/><circle r="2.5" fill="var(--mech)"/></g>
+        <g class="lead">
+          <line x1="292" y1="64" x2="196" y2="64"/>
+          <line x1="292" y1="88" x2="161" y2="76"/>
+          <line x1="292" y1="112" x2="181" y2="100"/>
+          <line x1="292" y1="140" x2="227" y2="130"/>
+          <line x1="292" y1="170" x2="155" y2="170"/>
+          <line x1="292" y1="230" x2="196" y2="230"/>
+        </g>
+        <g>
+          <circle class="pin" cx="300" cy="64" r="8"/><text class="pt" x="300" y="64">1</text>
+          <circle class="pin" cx="300" cy="88" r="8"/><text class="pt" x="300" y="88">2</text>
+          <circle class="pin" cx="300" cy="112" r="8"/><text class="pt" x="300" y="112">3</text>
+          <circle class="pin" cx="300" cy="140" r="8"/><text class="pt" x="300" y="140">4</text>
+          <circle class="pin" cx="300" cy="170" r="8"/><text class="pt" x="300" y="170">5</text>
+          <circle class="pin" cx="300" cy="230" r="8"/><text class="pt" x="300" y="230">6</text>
+        </g>
+      </svg>
+      <ol class="leg">
+        <li>Los dos hilos del cordón pasan por los agujeros del cuerpo, uno a cada lado del eje.</li>
+        <li>Eje hexagonal por el centro. Gira con la varilla y arrastra el tornillo por sus caras planas.</li>
+        <li>Tornillo sin fin (círculo ámbar) y corona (óvalo): el giro pasa de horizontal a vertical.</li>
+        <li>Ruedas sobre los labios del carril. Ellas llevan el peso del vagón, no el eje.</li>
+        <li>Eje vertical que baja a la lama y gira con la corona.</li>
+        <li>Lama vista en planta. Gira lo mismo que la corona.</li>
+      </ol>
+    </div>
+    <div>
+      <p class="sub">Vista lateral, a lo largo del eje</p>
+      <svg id="det" viewBox="0 0 340 270" role="img" aria-label="Vista lateral del vagón: el tornillo sin fin sobre el eje hexagonal engrana con la corona y hace girar el eje vertical de la lama">
+        <rect class="rail" x="50" y="20" width="200" height="10"/>
+        <rect class="car" x="65" y="36" width="170" height="64" rx="6"/>
+        <circle class="rail" cx="80" cy="36" r="6"/>
+        <circle class="rail" cx="220" cy="36" r="6"/>
+        <line x1="55" y1="60" x2="245" y2="60" stroke="var(--mech)" stroke-width="8"/>
+        <line id="rod2" x1="55" y1="60" x2="245" y2="60" stroke="var(--surface)" stroke-width="1.5" stroke-dasharray="3 5"/>
+        <rect class="mech" x="110" y="52" width="80" height="16" rx="3"/>
+        <g id="wt"></g>
+        <ellipse class="mech" cx="150" cy="82" rx="36" ry="9"/>
+        <g id="wd"></g>
+        <rect class="rail" x="147" y="82" width="6" height="72"/>
+        <rect id="lamaF" class="lama" x="97" y="154" width="106" height="58"/>
+        <text class="t" x="150" y="233">lama vista de frente</text>
+        <g class="lead">
+          <line x1="292" y1="25" x2="252" y2="25"/>
+          <line x1="292" y1="48" x2="226" y2="40"/>
+          <line x1="292" y1="66" x2="246" y2="62"/>
+          <line x1="292" y1="90" x2="192" y2="64"/>
+          <line x1="292" y1="115" x2="186" y2="86"/>
+          <line x1="292" y1="140" x2="156" y2="140"/>
+        </g>
+        <g>
+          <circle class="pin" cx="300" cy="25" r="8"/><text class="pt" x="300" y="25">1</text>
+          <circle class="pin" cx="300" cy="48" r="8"/><text class="pt" x="300" y="48">2</text>
+          <circle class="pin" cx="300" cy="66" r="8"/><text class="pt" x="300" y="66">3</text>
+          <circle class="pin" cx="300" cy="90" r="8"/><text class="pt" x="300" y="90">4</text>
+          <circle class="pin" cx="300" cy="115" r="8"/><text class="pt" x="300" y="115">5</text>
+          <circle class="pin" cx="300" cy="140" r="8"/><text class="pt" x="300" y="140">6</text>
+        </g>
+      </svg>
+      <ol class="leg">
+        <li>Guía de lamas: perfil en C alojado dentro del cabezal de la hoja Clestra, debajo del bloqueo de sellos.</li>
+        <li>Ruedas del vagón.</li>
+        <li>Eje hexagonal: atraviesa el vagón y el tornillo se desliza por él.</li>
+        <li>Tornillo sin fin: sus filetes avanzan al girar la varilla.</li>
+        <li>Corona: engrana con el tornillo y gira en horizontal. Los puntos marcan sus dientes.</li>
+        <li>Eje vertical a la lama. La lama se ve más estrecha cuanto más gira.</li>
+      </ol>
+    </div>
+  </div>
+</figure>
+
+
+<figure>
+  <figcaption>4. Corte completo del cabezal: del forjado a la lama</figcaption>
+  <svg id="clestra" viewBox="0 0 330 420" role="img" aria-label="Corte vertical del cabezal Clestra: forjado, varillas, soporte, carril con carro, bloqueo de sellos, guía de lamas con vagón y lama">
+    <rect fill="var(--rail-fill)" stroke="var(--rail-stroke)" x="8.5" y="2" width="323.0" height="46.0"/><text class="t" x="68.0" y="22">forjado</text><rect class="rail" x="123.4" y="11.5" width="8.2" height="89.2"/><rect class="mech" x="118.2" y="67.5" width="18.7" height="7.6"/><rect class="rail" x="208.4" y="11.5" width="8.2" height="89.2"/><rect class="mech" x="203.2" y="67.5" width="18.7" height="7.6"/><rect class="rail" x="115.9" y="69.8" width="108.1" height="4.5"/><rect class="rail" x="141.6" y="74.3" width="4.4" height="30.5"/><rect class="rail" x="194.0" y="74.3" width="4.4" height="30.5"/><rect class="rail" x="141.6" y="100.3" width="56.8" height="4.5"/><rect class="rail" x="141.6" y="107.2" width="56.8" height="17.0"/><rect class="rail" x="135.2" y="124.2" width="4.7" height="76.8"/><rect class="rail" x="200.1" y="124.2" width="4.7" height="76.8"/><rect class="rail" x="109.4" y="191.8" width="121.2" height="14.6"/><rect class="car" x="141.3" y="146.6" width="57.5" height="21.2"/><rect class="car" x="141.3" y="179.8" width="57.5" height="20.1"/><rect class="car" x="161.1" y="167.8" width="17.8" height="12.0"/><rect class="mech" x="165.1" y="199.8" width="9.8" height="62.4"/><rect class="jamb" x="8.5" y="176.7" width="113.4" height="10.1"/><rect class="jamb" x="218.1" y="176.7" width="113.4" height="10.1"/><rect class="jamb" x="120.5" y="227.1" width="15.3" height="94.6"/><rect class="jamb" x="204.2" y="227.1" width="15.3" height="94.6"/><rect class="rail" x="148.6" y="229.4" width="42.8" height="33.1" fill-opacity=".5"/><rect class="mech" x="150.8" y="230.8" width="8.2" height="17.0"/><rect class="mech" x="181.1" y="230.8" width="8.2" height="17.0"/><rect class="rail" x="153.4" y="248.6" width="33.1" height="4.2"/><polyline fill="none" stroke="var(--mech)" stroke-width="1.2" points="170.0,252.8 174.2,254.5 165.8,257.1 174.2,259.6 170.0,262.2"/><circle cx="154.3" cy="221.8" r="3.4" fill="var(--hit)" fill-opacity=".5" stroke="var(--hit)"/><circle cx="185.7" cy="221.8" r="3.4" fill="var(--hit)" fill-opacity=".5" stroke="var(--hit)"/><path class="rail" d="M146.2,293.6 L160.7,293.6 L160.7,291.5 L148.3,291.5 L148.3,266.9 L191.7,266.9 L191.7,291.5 L179.3,291.5 L179.3,293.6 L193.8,293.6 L193.8,264.8 L146.2,264.8 Z" fill-rule="evenodd"/><rect class="car" x="158.1" y="268.1" width="23.8" height="22.1"/><rect class="mech" x="167.4" y="284.3" width="5.1" height="39.9"/><rect class="mech" x="164.9" y="324.2" width="10.2" height="14.4"/><rect class="lama" x="158.9" y="338.7" width="22.1" height="42.5"/><line x1="170.0" y1="14.0" x2="170.0" y2="381.2" stroke="var(--muted)" stroke-width=".6" stroke-dasharray="6 3 1 3"/>
+    <g class="lead"><line x1="212.5" y1="82.0" x2="292" y2="26"/><line x1="191.2" y1="88.8" x2="292" y2="52"/><line x1="198.9" y1="175.5" x2="292" y2="100"/><line x1="198.9" y1="189.9" x2="292" y2="126"/><line x1="185.7" y1="221.8" x2="292" y2="156"/><line x1="188.7" y1="239.2" x2="292" y2="184"/><line x1="181.9" y1="277.5" x2="292" y2="218"/><line x1="193.8" y1="270.7" x2="292" y2="246"/><line x1="181.1" y1="328.5" x2="292" y2="300"/><line x1="181.1" y1="362.5" x2="292" y2="350"/></g>
+    <g><circle class="pin" cx="300" cy="26" r="8"/><text class="pt" x="300" y="26">1</text><circle class="pin" cx="300" cy="52" r="8"/><text class="pt" x="300" y="52">2</text><circle class="pin" cx="300" cy="100" r="8"/><text class="pt" x="300" y="100">3</text><circle class="pin" cx="300" cy="126" r="8"/><text class="pt" x="300" y="126">4</text><circle class="pin" cx="300" cy="156" r="8"/><text class="pt" x="300" y="156">5</text><circle class="pin" cx="300" cy="184" r="8"/><text class="pt" x="300" y="184">6</text><circle class="pin" cx="300" cy="218" r="8"/><text class="pt" x="300" y="218">7</text><circle class="pin" cx="300" cy="246" r="8"/><text class="pt" x="300" y="246">8</text><circle class="pin" cx="300" cy="300" r="8"/><text class="pt" x="300" y="300">9</text><circle class="pin" cx="300" cy="350" r="8"/><text class="pt" x="300" y="350">10</text></g>
+  </svg>
+  <ol class="leg">
+    <li>Dos varillas roscadas ancladas al forjado, con doble tuerca, que sujetan el soporte en omega de acero.</li>
+    <li>Soporte en omega: atornilla al carril de aluminio y reparte la carga entre las dos varillas.</li>
+    <li>Rodillo superior del carro, dentro del carril.</li>
+    <li>Rodillo inferior: apoya sobre el ala del carril y lleva el peso de la hoja. La varilla del carro baja de aquí al cabezal.</li>
+    <li>Sello superior: sube al accionar la manivela y cierra el hueco hasta el carril.</li>
+    <li>Tacos de madera que empujan el sello.</li>
+    <li>Muelle corto de recuperación (acortado respecto al sistema original).</li>
+    <li>Guía de lamas: perfil en C, en el eje de la hoja, por donde corre el vagón.</li>
+    <li>Pivote que baja del vagón a la lama y la hace girar.</li>
+    <li>Lama reciclada (corte por su eje: 26 mm de espesor).</li>
+  </ol>
+  <ul class="note">
+    <li>El mecanismo de giro y recogida (figuras 1 a 3) sigue siendo el mismo; solo cambia el perfil guía donde se aloja el vagón y el modo de colgar la hoja del techo.</li>
+    <li>La hoja tiene dos carros en alzado (a 1/4 y 3/4 del ancho); el corte pasa por uno de ellos.</li>
+  </ul>
+</figure>
+
+<footer>
+  Esquema sin escala en las figuras 2 y 3; la figura 4 está dibujada a escala ≈ 1:1,2 sobre las medidas de los detalles de Clestra. El muelle y los tacos del bloqueo de la hoja se acortan para dejar sitio a la guía de lamas (a validar con Clestra). La relación entre vueltas de varilla y giro de la lama es ilustrativa: se definirá con el fabricante del mecanismo. El perfil de la lama es el real; la holgura entre lamas cerradas es de 4 mm, y recogidas a 28 mm solo caben de canto, a 90°.
+</footer>
+</div>
+
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+function $(id){return document.getElementById(id);}
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+var K=0.706, X0=40;
+function px(m){return X0+m*K;}
+var RAW=[[-76.7091,-3.2888],[-85.6892,-1.5062],[-88.8072,7.0668],[-88.8072,-3.2888],[-36.8072,-13.6110],[-36.8072,-14.5528],[47.9126,-5.9793],[50.3154,6.1251],[62.5358,3.6993],[65.1928,-4.2306],[65.1928,6.1251],[10.0504,17.0710],[-74.3633,8.5285]];
+var S=150/154, CX=(65.1928-88.8072)/2, CY=(17.0710-14.5528)/2;
+var LAMA=RAW.map(function(p){return [(p[0]-CX)*S, -((p[1]-CY)*S)];});
+function rot(pts,th){var r=th*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return pts.map(function(p){return [p[0]*c-p[1]*s,p[0]*s+p[1]*c];});}
+function mv(pts,dx){return pts.map(function(p){return [p[0]+dx,p[1]];});}
+function ptsStr(pts,k){return pts.map(function(p){return (p[0]*k).toFixed(2)+','+(p[1]*k).toFixed(2);}).join(' ');}
+function o(p,q,r){return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);}
+function segInt(a,b,c,d){return (o(a,b,c)*o(a,b,d)<0)&&(o(c,d,a)*o(c,d,b)<0);}
+function inside(p,poly){var c=false;for(var i=0,j=poly.length-1;i<poly.length;j=i++){var a=poly[i],b=poly[j];if(((a[1]>p[1])!==(b[1]>p[1]))&&(p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0]))c=!c;}return c;}
+function hit(A,B){
+  for(var i=0;i<A.length;i++){var a1=A[i],a2=A[(i+1)%A.length];
+    for(var j=0;j<B.length;j++){if(segInt(a1,a2,B[j],B[(j+1)%B.length]))return true;}}
+  return inside(A[0],B)||inside(B[0],A);
+}
+var JL=[[0,-200],[40,-200],[40,200],[0,200]], JR=[[810,-200],[850,-200],[850,200],[810,200]];
+
+var gl=$('lamas'), lam=[];
+for(var i=0;i<5;i++){
+  var g=el('g',{},gl);
+  var pl=el('polygon',{'class':'lama',points:ptsStr(LAMA,K)},g);
+  el('circle',{r:2.5,fill:'var(--mech)'},g);
+  lam.push({g:g,p:pl});
+}
+var tir=$('tir'), cars=$('cars'), tl=[], cr=[], cn=[];
+for(i=0;i<4;i++) tl.push(el('line',{y1:68,y2:68,stroke:'var(--mech)'},tir));
+for(i=0;i<5;i++){
+  cr.push(el('rect',{y:44,width:18,height:34,rx:3,'class':'car'},cars));
+  var t=el('text',{'class':'t',y:35},cars); t.textContent=i+1; cn.push(t);
+}
+var spk=$('spk'), sk=[];
+for(i=0;i<6;i++) sk.push(el('line',{stroke:'var(--mech)','stroke-width':1.5},spk));
+var wt=$('wt'), wd=$('wd'), dots=[];
+for(i=0;i<12;i++) dots.push(el('circle',{r:2,fill:'var(--ink)'},wd));
+var miniPts=ptsStr(LAMA,0.5);
+$('miniP').setAttribute('points',miniPts);
+
+var Pst=[117,271,425,579,733], lastL=733, dirv=0;
+function follow(L){
+  Pst[4]=L;
+  for(var i=3;i>=0;i--){ Pst[i]=Math.min(Math.max(Pst[i],Pst[i+1]-154),Pst[i+1]-28); }
+}
+function num(v){return String(v).replace('.',',');}
+var seq=false, raf=0;
+
+function upd(){
+  var th=+$('ang').value, r=+$('rec').value;
+  var d=(1-r/100)*564, L=169+d;
+  if(L<lastL) dirv=-1; else if(L>lastL) dirv=1;
+  follow(L); lastL=L;
+  var P=Pst.slice();
+  var R=rot(LAMA,th);
+  var placed=P.map(function(p){return mv(R,p);});
+  var bad=[false,false,false,false,false], any=false;
+  for(var i=0;i<4;i++){ if(hit(placed[i],placed[i+1])){bad[i]=bad[i+1]=true;any=true;} }
+  if(hit(placed[0],JL)){bad[0]=true;any=true;}
+  if(hit(placed[4],JR)){bad[4]=true;any=true;}
+  var maxX=-1e9; R.forEach(function(p){if(p[0]>maxX)maxX=p[0];});
+  var minX=1e9; R.forEach(function(p){if(p[0]<minX)minX=p[0];});
+  var edge=P[4]+maxX, free=Math.round(810-edge);
+  P.forEach(function(p,i){
+    lam[i].g.setAttribute('transform','translate('+px(p)+',49) rotate('+th+')');
+    lam[i].p.setAttribute('class','lama'+(bad[i]?' hit':''));
+    cr[i].setAttribute('x',px(p)-9); cn[i].setAttribute('x',px(p));
+  });
+  for(i=0;i<4;i++){
+    var gap=P[i+1]-P[i], taut=gap>=153.9;
+    tl[i].setAttribute('x1',px(P[i])); tl[i].setAttribute('x2',px(P[i+1]));
+    tl[i].setAttribute('stroke-width',taut?3:0.7);
+    tl[i].setAttribute('stroke-dasharray',taut?'none':'3 3');
+  }
+  var dm=$('dim'); while(dm.firstChild) dm.removeChild(dm.firstChild);
+  var xa=px(edge), xb=px(810);
+  if(xb-xa>6){
+    el('line',{x1:xa,y1:104,x2:xb,y2:104,stroke:'var(--muted)','stroke-width':1},dm);
+    el('line',{x1:xa,y1:99,x2:xa,y2:109,stroke:'var(--muted)','stroke-width':1},dm);
+    el('line',{x1:xb,y1:99,x2:xb,y2:109,stroke:'var(--muted)','stroke-width':1},dm);
+    var tx=el('text',{'class':'t',x:(xa+xb)/2,y:120},dm); tx.textContent='hueco libre '+free+' mm';
+  }
+  var s=d*K, rod=th*6;
+  $('rod1').setAttribute('stroke-dashoffset',-rod/6);
+  $('rod2').setAttribute('stroke-dashoffset',-rod/6);
+  $('cd1').setAttribute('stroke-dashoffset',s);
+  $('cd2').setAttribute('stroke-dashoffset',-s);
+  var a=-s/14;
+  $('pm1').setAttribute('cx',56+9*Math.cos(a)); $('pm1').setAttribute('cy',61+9*Math.sin(a));
+  $('pm2').setAttribute('cx',592+9*Math.cos(a)); $('pm2').setAttribute('cy',61+9*Math.sin(a));
+  var lx=px(P[4]);
+  $('clip').setAttribute('x',lx-5);
+  $('p3').setAttribute('transform','translate('+lx+',0)');
+  $('l3').setAttribute('x1',lx); $('l3').setAttribute('x2',lx);
+  for(i=0;i<6;i++){
+    var b=(rod+i*60)*Math.PI/180;
+    sk[i].setAttribute('x1',624+4*Math.cos(b)); sk[i].setAttribute('y1',61+4*Math.sin(b));
+    sk[i].setAttribute('x2',624+9*Math.cos(b)); sk[i].setAttribute('y2',61+9*Math.sin(b));
+  }
+  var hp=[];
+  for(i=0;i<6;i++){var h=(rod+i*60)*Math.PI/180;hp.push((150+12*Math.cos(h)).toFixed(2)+','+(70+12*Math.sin(h)).toFixed(2));}
+  $('hex').setAttribute('points',hp.join(' '));
+  var h0=rod*Math.PI/180;
+  $('hexm').setAttribute('x1',150); $('hexm').setAttribute('y1',70);
+  $('hexm').setAttribute('x2',150+12*Math.cos(h0)); $('hexm').setAttribute('y2',70+12*Math.sin(h0));
+  $('miniL').setAttribute('transform','translate(150,230) rotate('+th+')');
+  while(wt.firstChild) wt.removeChild(wt.firstChild);
+  var off=th*0.9;
+  for(i=0;i<7;i++){
+    var x=110+((i*12+off)%80);
+    if(x<=182) el('line',{x1:x,y1:54,x2:x+6,y2:66,stroke:'var(--mech)','stroke-width':1.5},wt);
+  }
+  var rad=th*Math.PI/180;
+  for(i=0;i<12;i++){
+    var q=rad+i*Math.PI/6;
+    dots[i].setAttribute('cx',150+33*Math.cos(q));
+    dots[i].setAttribute('cy',82+8*Math.sin(q));
+    dots[i].setAttribute('opacity',0.3+0.7*(Math.sin(q)+1)/2);
+  }
+  var fw=Math.max(8,(maxX-minX)*0.5);
+  var f=$('lamaF'); f.setAttribute('x',150-fw/2); f.setAttribute('width',fw);
+  $('angv').textContent=th+'°'+(th===0||th===180?' cerradas':th===90?' de canto':'');
+  $('recv').textContent=(r===0?'extendido':r===100?'recogido':r+' %');
+  var c=$('cap'), msg, warn=false;
+  if(any){msg='Las lamas chocan entre sí o con el montante (en rojo). Antes de recoger, gíralas a 90°.';warn=true;}
+  else if(r===0&&th===0) msg='Extendido y cerrado. Las 5 lamas casi se tocan y el panel hace de pantalla.';
+  else if(r===0) msg='Giran las 5 lamas a la vez: la varilla hexagonal mueve los 5 tornillos y cada corona inclina su lama el mismo ángulo. La varilla da '+num((rod/360).toFixed(1))+' vueltas.';
+  else if(r===100) msg='Recogido. Los 5 vagones están apilados a 28 mm. Queda un hueco libre de '+free+' mm.';
+  else if(dirv<0) msg='Recogiendo: el cordón tira solo del vagón 5. Los demás esperan quietos hasta que el de su derecha los toca y los empuja, uno tras otro.';
+  else msg='Extendiendo: el cordón tira del vagón 5. Cada vagón solo se mueve cuando el tirante que lo une al siguiente queda tenso.';
+  c.textContent=msg; c.className='cap'+(warn?' warn':'');
+}
+function stop(){seq=false;cancelAnimationFrame(raf);$('bs').textContent='▶ Secuencia automática';}
+function set(a,r){stop();$('ang').value=a;$('rec').value=r;upd();}
+$('ang').addEventListener('input',function(){stop();upd();});
+$('rec').addEventListener('input',function(){stop();upd();});
+$('b1').addEventListener('click',function(){set(0,0);});
+$('b2').addEventListener('click',function(){set(45,0);});
+$('b3').addEventListener('click',function(){set(90,100);});
+var steps=[[90,0,2200],[90,100,3600],[90,100,1000],[90,0,3600],[0,0,2200]];
+$('bs').addEventListener('click',function(){
+  if(seq){stop();return;}
+  seq=true; $('bs').textContent='■ Detener';
+  var k=0, from=[+$('ang').value,+$('rec').value], t0=null;
+  function f(now){
+    if(!seq) return;
+    if(t0===null) t0=now;
+    var st=steps[k], u=Math.min(1,(now-t0)/st[2]);
+    var e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    $('ang').value=Math.round(from[0]+(st[0]-from[0])*e);
+    $('rec').value=Math.round(from[1]+(st[1]-from[1])*e);
+    upd();
+    if(u>=1){k++; if(k>=steps.length){stop();return;} from=[st[0],st[1]]; t0=now;}
+    raf=requestAnimationFrame(f);
+  }
+  raf=requestAnimationFrame(f);
+});
+upd();
+})();
+</script>
+</body>
+</html>
